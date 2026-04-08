@@ -1,0 +1,2 @@
+"""KB batch prompt package."""
+

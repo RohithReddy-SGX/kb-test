@@ -1,0 +1,29 @@
+{
+  "sentriom": {
+    "url": "https://apps.solugenix.com/api/sentriom/ai/conversations/chat",
+    "headers_template": {
+      "Content-Type": "application/json",
+      "conversation-id": "{{conversation_id}}",
+      "tenant-id": "{{tenant_id}}",
+      "kb": "true",
+      "stream": "true"
+    },
+    "payload_template": {
+      "model_key": "gpt-4o",
+      "model_source": "openai",
+      "prompt": "{{prompt}}",
+      "file_ids": []
+    }
+  },
+  "newapi": {
+    "url": "https://example.com/chat",
+    "headers_template": {
+      "Content-Type": "application/json",
+      "conversation-id": "{{conversation_id}}",
+      "tenant-id": "{{tenant_id}}"
+    },
+    "payload_template": {
+      "question": "{{prompt}}"
+    }
+  }
+}
