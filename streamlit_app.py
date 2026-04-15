@@ -5,7 +5,8 @@ import tempfile
 import streamlit as st
 
 from src.kb_batch.api import build_api_client
-from src.kb_batch.config import create_request_config
+from src.kb_batch.config import create_request_config, validate_excel_columns
+from src.kb_batch.expected_templates import load_expected_response_templates
 from src.kb_batch.runner import process_excel
 
 
@@ -23,9 +24,14 @@ api_keyword = st.selectbox("API keyword", options=api_keywords, index=default_in
 tenant_id = st.text_input("Tenant ID", value=os.getenv("TENANT_ID", "solugenix"))
 
 timeout_seconds = int(os.getenv("TIMEOUT_SECONDS", "120"))
-prompt_column = os.getenv("PROMPT_COLUMN", "A")
-output_column = os.getenv("OUTPUT_COLUMN", "B")
-response_time_column = os.getenv("RESPONSE_TIME_COLUMN", "C")
+prompt_column = os.getenv("PROMPT_COLUMN", "B")
+output_column = os.getenv("OUTPUT_COLUMN", "D")
+expected_column = os.getenv("EXPECTED_COLUMN", "C")
+accuracy_column = os.getenv("ACCURACY_COLUMN", "E")
+response_time_column = (os.getenv("RESPONSE_TIME_COLUMN") or "F").strip() or None
+openai_model = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+disable_accuracy = os.getenv("DISABLE_ACCURACY", "").strip().lower() in {"1", "true", "yes"}
+expected_templates_file = os.getenv("EXPECTED_RESPONSE_TEMPLATES_FILE", "expected_response_templates.json")
 start_row = int(os.getenv("START_ROW", "2"))
 
 uploaded_file = st.file_uploader("Upload Excel file (.xlsx)", type=["xlsx"])
@@ -41,6 +47,14 @@ if uploaded_file is not None and st.button("Run batch", type="primary"):
             timeout_seconds=int(timeout_seconds),
         )
         api_client = build_api_client(config=request_config)
+        expected_templates = load_expected_response_templates(expected_templates_file)
+
+        validate_excel_columns(
+            prompt_column=prompt_column,
+            output_column=output_column,
+            expected_column=None if disable_accuracy else expected_column,
+            accuracy_column=None if disable_accuracy else accuracy_column,
+        )
 
         with tempfile.NamedTemporaryFile(delete=False, suffix=".xlsx") as temp_file:
             temp_file.write(uploaded_file.getvalue())
@@ -65,6 +79,11 @@ if uploaded_file is not None and st.button("Run batch", type="primary"):
                 response_time_column=response_time_column,
                 start_row=int(start_row),
                 api_client=api_client,
+                expected_column=None if disable_accuracy else expected_column,
+                accuracy_column=None if disable_accuracy else accuracy_column,
+                api_keyword=request_config.api_keyword,
+                expected_templates=expected_templates,
+                openai_model=openai_model,
                 on_progress=on_progress,
             )
 

@@ -1,5 +1,6 @@
 {
-  "sentriom": {
+  "sentriom-KB": {
+    "stream_response": true,
     "url": "https://apps.solugenix.com/api/sentriom/ai/conversations/chat",
     "headers_template": {
       "Content-Type": "application/json",
@@ -15,15 +16,31 @@
       "file_ids": []
     }
   },
-  "newapi": {
-    "url": "https://example.com/chat",
+  "Nova-Chat": {
+    "stream_response": false,
+    "url": "https://apps.solugenix.com/api/nova/ai/query",
     "headers_template": {
       "Content-Type": "application/json",
       "conversation-id": "{{conversation_id}}",
       "tenant-id": "{{tenant_id}}"
     },
     "payload_template": {
-      "question": "{{prompt}}"
+      "question": "{{prompt}}",
+      "user_email":"kb_test@solugenix.com",
+      "is_new_chat":true
+    }
+  },
+  "Nova-Helpdesk": {
+    "stream_response": true,
+    "sse_message_format": "text",
+    "url": "https://apps.solugenix.com/api/nova/ai/helpdesk/query/stream",
+    "headers_template": {
+      "Content-Type": "application/json"
+    },
+    "payload_template": {
+      "question": "{{prompt}}",
+      "user_email":"kb_test@solugenix.com",
+      "is_new_chat":true
     }
   }
 }

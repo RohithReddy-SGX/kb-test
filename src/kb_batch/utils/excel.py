@@ -25,11 +25,43 @@ class ExcelPromptStore:
                 continue
             yield PromptRow(row_index=row, prompt=str(prompt_value).strip())
 
+    def read_cell_text(self, column: str, row_index: int) -> str | None:
+        value = self.sheet[f"{column}{row_index}"].value
+        if value is None:
+            return None
+        text = str(value).strip()
+        return text if text else None
+
     def write_response(self, output_column: str, row_index: int, response_text: str) -> None:
         self.sheet[f"{output_column}{row_index}"] = response_text
 
     def write_response_time(self, time_column: str, row_index: int, seconds: float) -> None:
         self.sheet[f"{time_column}{row_index}"] = round(seconds, 3)
+
+    def write_accuracy(self, accuracy_column: str, row_index: int, value: str | float | None) -> None:
+        cell = self.sheet[f"{accuracy_column}{row_index}"]
+        if value is None or value == "":
+            cell.value = None
+        elif isinstance(value, float):
+            cell.value = round(value, 2)
+        else:
+            cell.value = value
+
+    def write_result_headers(
+        self,
+        *,
+        actual_column: str,
+        time_column: str | None = None,
+        accuracy_column: str | None = None,
+        overwrite: bool = False,
+    ) -> None:
+        if not overwrite:
+            return
+        self.sheet[f"{actual_column}1"] = "Actual Result"
+        if accuracy_column:
+            self.sheet[f"{accuracy_column}1"] = "Accuracy %"
+        if time_column:
+            self.sheet[f"{time_column}1"] = "Time (s)"
 
     def save(self) -> None:
         self.workbook.save(self.excel_path)
